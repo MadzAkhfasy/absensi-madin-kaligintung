@@ -1,4 +1,4 @@
-const CACHE = "absensi-madin-v80";
+const CACHE = "absensi-madin-v81";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -10,7 +10,7 @@ self.addEventListener("install", event => {
         "./",
         "./index.html",
         "./style.css?v=48",
-        "./app.js?v=52",
+        "./app.js?v=53",
         "./recap-export.js?v=10",
         "./manifest.json",
         "./LOGO%20MADIN%20REMOVE%20BG.png",
