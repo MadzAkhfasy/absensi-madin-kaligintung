@@ -6712,13 +6712,14 @@ $("shareImageBtn").onclick = async () => {
     ctx.lineTo(1145, 260);
     ctx.stroke();
 
-    // Judul laporan
+    // Judul laporan dibuat selebar tabel dan rata tengah.
     ctx.fillStyle = "#075b35";
-    ctx.fillRect(325, 280, 815, 65);
+    ctx.fillRect(margin, 280, tableWidth, 65);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 34px Arial";
-    ctx.fillText("REKAP KEHADIRAN SANTRI", 732, 323);
+    ctx.textAlign = "center";
+    ctx.fillText("REKAP KEHADIRAN SANTRI", W / 2, 323);
 
     // Informasi laporan
     const infoY = 365;
