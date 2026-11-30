@@ -105,7 +105,7 @@ return {
 }
 const CLASS_NAMES = ["Kelas Jilid Pemula","Kelas Jilid 1","Kelas Jilid 2","Kelas Jilid 3","Kelas Jilid 4","Kelas Jilid 5","Kelas Khusus"];
 const STATUSES = ["Hadir","Izin","Sakit","Alpa"];
-let currentUser=null, profile=null, classes=[], students=[], reportRows=[], reportMonthValue="", reportClassValue="";
+let currentUser=null, profile=null, classes=[], students=[], reportRows=[], reportMonthValue="", reportClassValue="", reportEffectiveDaysLabel="";
 
 // PENGATUR GRAFIK KEHADIRAN
 let attendanceChartPeriod = "weekly";
@@ -2690,6 +2690,22 @@ function isSpecialHoliday(classId, date) {
     return (h.classIds || []).includes(classId);
   }) || null;
 }
+
+// Menghitung hari efektif sesuai jadwal kelas setelah dikurangi semua hari libur.
+function countEffectiveLearningDays(classId, month) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  let total = 0;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = year + "-" + String(monthNumber).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    if (isWeeklyHoliday(classId, date)) continue;
+    if (isSpecialHoliday(classId, date)) continue;
+    total++;
+  }
+
+  return total;
+}
 let attendanceLoadedKey = "";
 let attendanceAlreadySaved = false;
 let attendanceBaseline = new Map();
@@ -3606,7 +3622,24 @@ const eligibleStudentDocs = ss.docs.filter(d => {
     : s.classId !== specialClass?.id;
 
   return statusAktif && kelasSesuai;
-});;
+});
+
+// Pastikan data libur khusus tersedia untuk menghitung hari efektif.
+if (!specialHolidaysLoaded) {
+  const holidaySnapshot = await getDocs(collection(db, "holidays"));
+  specialHolidays = holidaySnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  specialHolidaysLoaded = true;
+}
+
+if (allClasses) {
+  const classIds = [...new Set(eligibleStudentDocs.map(d => d.data().classId).filter(Boolean))];
+  const orderedClasses = classes.filter(c => classIds.includes(c.id));
+  reportEffectiveDaysLabel = orderedClasses
+    .map(c => c.name + " " + countEffectiveLearningDays(c.id, month) + " hari")
+    .join(" · ");
+} else {
+  reportEffectiveDaysLabel = countEffectiveLearningDays(classId, month) + " hari";
+}
 
 const eligibleStudentIds = new Set(
   eligibleStudentDocs.map(d => d.id)
@@ -4015,6 +4048,7 @@ tr {
   month: "long",
   year: "numeric"
 })}
+        <br><b>Total Hari Efektif Pembelajaran:</b> ${esc(reportEffectiveDaysLabel)}
       </div>
 
       <div class="stats">
@@ -6614,7 +6648,7 @@ $("shareImageBtn").onclick = async () => {
     });
 
     const tableHeaderHeight = 90;
-    const headerHeight = 450;
+    const headerHeight = 480;
     const footerHeight = 180;
 
     const tableHeight = preparedRows.reduce(
@@ -6688,7 +6722,7 @@ $("shareImageBtn").onclick = async () => {
 
     // Informasi laporan
     const infoY = 365;
-    const infoH = 65;
+    const infoH = 100;
 
     ctx.fillStyle = "#edf8e9";
     ctx.strokeStyle = "#176b45";
@@ -6717,8 +6751,19 @@ const formattedMonth = new Date(
 
 ctx.fillText(`${reportClassValue}`.toUpperCase(), 240, 397);
 ctx.fillText(`BULAN: ${formattedMonth}`, 600, 397);
-ctx.fillText(`TOTAL SANTRI: ${reportRows.length}`, 970, 397);
+ctx.fillText(`TOTAL SANTRI: ${reportRows.length}`, 970, 390);
 
+ctx.textAlign = "left";
+ctx.font = "bold 18px Arial";
+const effectiveLines = wrapText(
+  "TOTAL HARI EFEKTIF PEMBELAJARAN: " + reportEffectiveDaysLabel,
+  tableWidth - 36,
+  "bold 18px Arial"
+).slice(0, 2);
+effectiveLines.forEach((line, index) => {
+  ctx.fillText(line, margin + 18, 425 + index * 22);
+});
+ctx.textAlign = "center";
 ctx.textBaseline = "alphabetic";
 
     // Header tabel
