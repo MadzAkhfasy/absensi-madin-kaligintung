@@ -4048,7 +4048,7 @@ tr {
   month: "long",
   year: "numeric"
 })}
-        <br><b>Total Hari Efektif Pembelajaran:</b> ${esc(reportEffectiveDaysLabel)}
+        <br><b>Hari Efektif:</b> ${esc(reportEffectiveDaysLabel)}
       </div>
 
       <div class="stats">
@@ -6757,7 +6757,7 @@ ctx.textAlign = "center";
 ctx.font = "bold 22px Arial";
 ctx.fillStyle = "#176b45";
 const effectiveLines = wrapText(
-  "Hari Efektif Pembelajaran: " + reportEffectiveDaysLabel,
+  "Hari Efektif: " + reportEffectiveDaysLabel,
   tableWidth - 48,
   "bold 22px Arial"
 ).slice(0, 2);
