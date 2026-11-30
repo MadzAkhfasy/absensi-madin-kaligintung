@@ -6753,15 +6753,16 @@ ctx.fillText(`${reportClassValue}`.toUpperCase(), 240, 390);
 ctx.fillText(`BULAN: ${formattedMonth}`, 600, 390);
 ctx.fillText(`TOTAL SANTRI: ${reportRows.length}`, 970, 390);
 
-ctx.textAlign = "left";
-ctx.font = "bold 18px Arial";
+ctx.textAlign = "center";
+ctx.font = "bold 22px Arial";
+ctx.fillStyle = "#176b45";
 const effectiveLines = wrapText(
-  "TOTAL HARI EFEKTIF PEMBELAJARAN: " + reportEffectiveDaysLabel,
-  tableWidth - 36,
-  "bold 18px Arial"
+  "Hari Efektif Pembelajaran: " + reportEffectiveDaysLabel,
+  tableWidth - 48,
+  "bold 22px Arial"
 ).slice(0, 2);
 effectiveLines.forEach((line, index) => {
-  ctx.fillText(line, margin + 18, 425 + index * 22);
+  ctx.fillText(line, margin + tableWidth / 2, 430 + index * 24);
 });
 ctx.textAlign = "center";
 ctx.textBaseline = "alphabetic";
