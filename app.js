@@ -6749,8 +6749,8 @@ const formattedMonth = new Date(
   year: "numeric"
 });
 
-ctx.fillText(`${reportClassValue}`.toUpperCase(), 240, 397);
-ctx.fillText(`BULAN: ${formattedMonth}`, 600, 397);
+ctx.fillText(`${reportClassValue}`.toUpperCase(), 240, 390);
+ctx.fillText(`BULAN: ${formattedMonth}`, 600, 390);
 ctx.fillText(`TOTAL SANTRI: ${reportRows.length}`, 970, 390);
 
 ctx.textAlign = "left";
